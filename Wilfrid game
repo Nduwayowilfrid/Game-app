@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Jeu de Mémoire</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      background: #f8f8f8;
+      margin-top: 30px;
+    }
+    #jeu {
+      display: grid;
+      grid-template-columns: repeat(4, 80px);
+      grid-gap: 10px;
+      justify-content: center;
+    }
+    .carte {
+      width: 80px;
+      height: 80px;
+      background: #444;
+      color: white;
+      font-size: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .trouvee {
+      background: #2ecc71;
+      cursor: default;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>🧠 Jeu de Mémoire</h2>
+  <div id="jeu"></div>
+  <p id="status"></p>
+
+  <script>
+    const emojis = ["🍎", "🐶", "🚗", "🎲", "🌞", "⚽", "🎵", "💎"];
+    let cartes = [...emojis, ...emojis]; // paires
+    cartes = cartes.sort(() => 0.5 - Math.random());
+
+    const jeu = document.getElementById("jeu");
+    const status = document.getElementById("status");
+    let choix = [];
+    let verouille = false;
+    let paires = 0;
+ cartes.forEach((emoji, index) => {
+      const div = document.createElement("div");
+      div.className = "carte";
+      div.dataset.index = index;
+      div.dataset.valeur = emoji;
+      div.textContent = "";
+      div.onclick = () => retourner(div);
+      jeu.appendChild(div);
+    });
+
+    function retourner(carte) {
+      if (verouille || carte.classList.contains("trouvee") || carte.textContent !== "") return;
+      carte.textContent = carte.dataset.valeur;
+      choix.push(carte);
+
+      if (choix.length === 2) {
+        verouille = true;
+        setTimeout(() => {
+          if (choix[0].dataset.valeur === choix[1].dataset.valeur) {
+            choix[0].classList.add("trouvee");
+            choix[1].classList.add("trouvee");
+            paires++;
+            if (paires === emojis.length) {
+              status.textContent = "🎉 Gagné ! Toutes les paires sont trouvées.";
+            }
+          } else {
+            choix[0].textContent = "";
+            choix[1].textContent = "";
+          }
+          choix = [];
+          verouille = false;
+        }, 800);
+      }
+    }
+  </script>
+
+</body>
+</html>
